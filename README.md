@@ -25,12 +25,15 @@ Then open <http://localhost:8000>.
 | Q, or click | Punch |
 | H | Horn |
 | B | Look behind in a vehicle |
-| C, R, M | Camera, radio, map |
+| M | Open or close the map |
+| C, R | Camera, radio |
 | Esc | Pause |
 
 W A S D works in place of the arrow keys, and F in place of Enter.
 
-On a phone, the left thumb moves or steers and the right thumb looks around.
+On a phone, the left thumb moves or steers and the right thumb looks around. The map button is at the top right.
+
+On the map, click or tap a place to set a route. **Whole city** shows everything at once.
 
 ## What is in it
 
