@@ -268,12 +268,15 @@ export function waterMat() {
 // aCol.a code: 0 fixed paint, 1 instance paint, 2 glass, 3 rubber, 4 chrome, 5 headlamp, 6 tail lamp, 7 left blinker, 8 right blinker, 9 beacon red, 10 beacon blue, 11 matt plastic, 12 cloth/rexine, 13 decal texture, 14 lit board
 // aExt.x wheel kind: 0 body, 1 rear, 2 front (steers); wheel centre is packed into aWh.
 export function carMat(map) {
-  const decl = `attribute vec3 aWh;attribute vec4 iPaint;attribute vec4 iAnim;attribute vec4 iLite;varying vec4 vPaint;varying vec4 vLite;varying float vDmg;varying float vFade;`;
+  const decl = `attribute vec3 aWh;attribute vec4 iPaint;attribute vec4 iAnim;attribute vec4 iLite;attribute vec2 iDoor;varying vec4 vPaint;varying vec4 vLite;varying float vDmg;varying float vFade;`;
   return make('car', {
     cube: true, decl, uniforms: { uMap: f1(map) },
     vmain: `
-    float wk=aExt.x;if(wk>.5){vec3 q=P-aWh;float s=sin(iAnim.x),c=cos(iAnim.x);q.yz=vec2(q.y*c-q.z*s,q.y*s+q.z*c);N.yz=vec2(N.y*c-N.z*s,N.y*s+N.z*c);if(wk>1.5&&wk<2.5){float a=iAnim.y;s=sin(a);c=cos(a);q.xz=vec2(q.x*c+q.z*s,-q.x*s+q.z*c);N.xz=vec2(N.x*c+N.z*s,-N.x*s+N.z*c);}P=q+aWh;}
-    else if(iAnim.w>.02){vec3 g=floor(P*2.3);float a=fract(sin(dot(g,vec3(12.9,78.2,37.7)))*43758.5);P-=N*iAnim.w*(.03+.13*a)*step(.35,a);}
+    float wk=aExt.x;if(wk>.5&&wk<3.5){vec3 q=P-aWh;float s=sin(iAnim.x),c=cos(iAnim.x);q.yz=vec2(q.y*c-q.z*s,q.y*s+q.z*c);N.yz=vec2(N.y*c-N.z*s,N.y*s+N.z*c);if(wk>1.5&&wk<2.5){float a=iAnim.y;s=sin(a);c=cos(a);q.xz=vec2(q.x*c+q.z*s,-q.x*s+q.z*c);N.xz=vec2(N.x*c+N.z*s,-N.x*s+N.z*c);}P=q+aWh;}
+    else{ // 0 body, 4 and 5 left and right door, 6 and 7 their linings, 8 cabin; aWh is the hinge, with the turn in y
+      if(iAnim.w>.02){if(wk>5.5){P.x*=1.-.2*iAnim.w;P.y=mix(P.y,.75,.2*iAnim.w);}else{vec3 g=floor(P*2.3);float a=fract(sin(dot(g,vec3(12.9,78.2,37.7)))*43758.5);P-=N*iAnim.w*(.03+.13*a)*step(.35,a);}}
+      float d=wk<3.5||wk>7.5?0.:mod(wk,2.)<.5?iDoor.x:iDoor.y;if(d>.001){float a=d*aWh.y,s=sin(a),c=cos(a);vec2 q=P.xz-aWh.xz;P.xz=aWh.xz+vec2(q.x*c+q.y*s,-q.x*s+q.y*c);N.xz=vec2(N.x*c+N.z*s,-N.x*s+N.z*c);}
+    }
     vPaint=iPaint;vLite=iLite;vDmg=iAnim.w;vFade=iAnim.z;`,
     fdecl: `uniform sampler2D uMap;varying vec4 vPaint;varying vec4 vLite;varying float vDmg;varying float vFade;`,
     frag: `

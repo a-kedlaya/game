@@ -4,6 +4,7 @@ import { W, warp, unwarp, hill, ground, blockAt, KERB, CLS, placeName } from './
 import { G, pushOut, carBox, boxCircle } from './sim.js';
 import { seen } from './traffic.js';
 import { dress } from './people.js';
+import { slide, unhop } from './board.js';
 const S = Math.sin, C = Math.cos;
 const DENS = { J: 1.5, G: 1.15, I: 1.1, K: 1.1, b: .8, j: .8, m: .75, h: .8, w: .55, T: .8, B: 1 };
 
@@ -31,7 +32,7 @@ export function scare(p, x, z, t = 6) { if (p.beast === 'cow' || p.fall > 0 || p
 export function panic(x, z, r) { for (const p of G.peds) if (hyp(p.x - x, p.z - z) < r && p.state !== 'flee') scare(p, x, z); }
 
 function step(p, dt, d) {
-  const R = G.R; if (p.punch > 0) p.punch = Math.max(0, p.punch - dt);
+  const R = G.R; if (p.slip) { slide(p, dt); return; } if (p.trip && p.brain !== p.trip.f) unhop(p); if (p.punch > 0) p.punch = Math.max(0, p.punch - dt);
   if (p.fall > 0) { p.fall += dt; const g = ground(p.x, p.z, p.y + .5); p.vy = (p.vy || 0) - 14 * dt; p.y += p.vy * dt; if (p.y < g.y) { p.y = g.y; p.vy = 0; p.vx *= Math.exp(-3.2 * dt); p.vz *= Math.exp(-3.2 * dt); } p.x += p.vx * dt; p.z += p.vz * dt; pushOut(p, .3, false); if (p.fall > p.down) { p.fall = 0; if (p.hp <= 0 && p.foe) { p.fall = .5; p.down = 1e9; p.out = 1; } else if (p.foe) p.state = 'fight'; else scare(p, p.x - S(p.yaw), p.z - C(p.yaw), 7); } return; }
   if (p.brain) { p.brain(p, dt); return; }
   // jump clear of a fast car
@@ -56,6 +57,6 @@ function rejoin(p) { const u = unwarp(p.x, p.z), b = blockAt(...u); if (!b || !p
 
 // Vehicles meeting people.
 export function strikes() {
-  const all = G.me.car ? G.peds : G.peds.concat(G.me); for (const v of G.cars) { const sp = hyp(v.vx, v.vz); if (sp < 2.6 || v.mode === 'parked') continue; const B = carBox(v); for (const p of all) { if (p.fall > 0 && p.fall < .6) continue; if (p.off || Math.abs(p.x - v.x) > 7 || Math.abs(p.z - v.z) > 7 || Math.abs(p.y - v.y) > 1.5 || p === v.rider) continue; const h = boxCircle(B, p.x, p.z, p.beast === 'cow' ? .7 : .26); if (!h) continue; if (p.beast === 'cow') { v.vx *= .25; v.vz *= .25; v.x -= h.nx * h.d; v.z -= h.nz * h.d; G.fire('moo', p, v, sp); continue; } if (v.mode === 'ai' && sp < 5 && p !== G.me) { p.x += h.nx * h.d; p.z += h.nz * h.d; continue; }
+  const all = G.me.car ? G.peds : G.peds.concat(G.me); for (const v of G.cars) { const sp = hyp(v.vx, v.vz); if (sp < 2.6 || v.mode === 'parked') continue; const B = carBox(v); for (const p of all) { if (p.fall > 0 && p.fall < .6) continue; if (p.off || p.slip || (p.M && (v === (p.via || p.trip)?.v || (p.via || p.trip)?.u > .9)) || Math.abs(p.x - v.x) > 7 || Math.abs(p.z - v.z) > 7 || Math.abs(p.y - v.y) > 1.5 || p === v.rider) continue; const h = boxCircle(B, p.x, p.z, p.beast === 'cow' ? .7 : .26); if (!h) continue; if (p.beast === 'cow') { v.vx *= .25; v.vz *= .25; v.x -= h.nx * h.d; v.z -= h.nz * h.d; G.fire('moo', p, v, sp); continue; } if (v.mode === 'ai' && sp < 5 && p !== G.me) { p.x += h.nx * h.d; p.z += h.nz * h.d; continue; }
     const k = clamp(sp / 14, .25, 1); p.vx = v.vx * .7 + h.nx * 2.2 * k; p.vz = v.vz * .7 + h.nz * 2.2 * k; p.vy = 2.2 + 3.2 * k; p.fall = .001; p.out = 0; p.down = 1.9 + k * 1.4; p.fdir = Math.cos(p.yaw - Math.atan2(v.vx, v.vz)) > 0 ? -1 : 1; v.vx *= v.T.two ? .72 : .94; v.vz *= v.T.two ? .72 : .94; G.fire('struck', p, v, sp); } }
 }

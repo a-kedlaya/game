@@ -31,6 +31,8 @@ Then open <http://localhost:8000>.
 
 W A S D works in place of the arrow keys, and F in place of Enter.
 
+Enter sends you to the nearest door. Press it again, or a movement key, to change your mind on the way there. At more than about 20 km/h, getting out means jumping out.
+
 On a phone, the left thumb moves or steers and the right thumb looks around. The map button is at the top right.
 
 On the map, click or tap a place to set a route. **Whole city** shows everything at once.
@@ -39,6 +41,7 @@ On the map, click or tap a place to set a route. **Whole city** shows everything
 
 - Six story missions, auto fares, dosa deliveries and a timed Ring Road lap
 - Eleven vehicle types, from autos and scooters to buses and water tankers
+- Front doors that open, and people who climb in, get out or are pulled out of the seat
 - Traffic that follows signals, and police who chase by car and on foot
 - Day and night, monsoon rain and wet-road reflections
 - Majestic, M.G. Road and the metro, Cubbon Park, Vidhana Soudha, Lalbagh, Silk Board, Bellandur lake and Whitefield
@@ -64,6 +67,7 @@ Progress is saved in the browser's local storage.
 | `js/traffic.js` | Traffic, signals and metro trains |
 | `js/folk.js` | Pedestrians, vendors, dogs and cows |
 | `js/player.js` | Player and chase camera |
+| `js/board.js` | Getting in and out of vehicles, for the player, passengers and police |
 | `js/police.js` | Heat level, pursuit and fines |
 | `js/missions.js` | Story, side jobs and pickups |
 | `js/audio.js` | Generated sound and three radio stations |
