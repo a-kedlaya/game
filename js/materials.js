@@ -268,15 +268,16 @@ export function waterMat() {
 // aCol.a code: 0 fixed paint, 1 instance paint, 2 glass, 3 rubber, 4 chrome, 5 headlamp, 6 tail lamp, 7 left blinker, 8 right blinker, 9 beacon red, 10 beacon blue, 11 matt plastic, 12 cloth/rexine, 13 decal texture, 14 lit board
 // aExt.x wheel kind: 0 body, 1 rear, 2 front (steers); wheel centre is packed into aWh.
 export function carMat(map) {
-  const decl = `attribute vec3 aWh;attribute vec4 iPaint;attribute vec4 iAnim;attribute vec4 iLite;varying vec4 vPaint;varying vec4 vLite;varying float vDmg;`;
+  const decl = `attribute vec3 aWh;attribute vec4 iPaint;attribute vec4 iAnim;attribute vec4 iLite;varying vec4 vPaint;varying vec4 vLite;varying float vDmg;varying float vFade;`;
   return make('car', {
     cube: true, decl, uniforms: { uMap: f1(map) },
     vmain: `
-    float wk=aExt.x;if(wk>.5){vec3 q=P-aWh;float s=sin(iAnim.x),c=cos(iAnim.x);q.yz=vec2(q.y*c-q.z*s,q.y*s+q.z*c);N.yz=vec2(N.y*c-N.z*s,N.y*s+N.z*c);if(wk>1.5&&wk<2.5){float a=iAnim.y;s=sin(a);c=cos(a);q.xz=vec2(q.x*c+q.z*s,-q.x*s+q.z*c);N.xz=vec2(N.x*c+N.z*s,-N.x*s+N.z*c);}P=q+aWh;P.y+=iAnim.z*.0;}
+    float wk=aExt.x;if(wk>.5){vec3 q=P-aWh;float s=sin(iAnim.x),c=cos(iAnim.x);q.yz=vec2(q.y*c-q.z*s,q.y*s+q.z*c);N.yz=vec2(N.y*c-N.z*s,N.y*s+N.z*c);if(wk>1.5&&wk<2.5){float a=iAnim.y;s=sin(a);c=cos(a);q.xz=vec2(q.x*c+q.z*s,-q.x*s+q.z*c);N.xz=vec2(N.x*c+N.z*s,-N.x*s+N.z*c);}P=q+aWh;}
     else if(iAnim.w>.02){vec3 g=floor(P*2.3);float a=fract(sin(dot(g,vec3(12.9,78.2,37.7)))*43758.5);P-=N*iAnim.w*(.03+.13*a)*step(.35,a);}
-    vPaint=iPaint;vLite=iLite;vDmg=iAnim.w;`,
-    fdecl: `uniform sampler2D uMap;varying vec4 vPaint;varying vec4 vLite;varying float vDmg;`,
+    vPaint=iPaint;vLite=iLite;vDmg=iAnim.w;vFade=iAnim.z;`,
+    fdecl: `uniform sampler2D uMap;varying vec4 vPaint;varying vec4 vLite;varying float vDmg;varying float vFade;`,
     frag: `
+  if(vFade>.01&&fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715))))<vFade)discard; // fading out of the camera's way
   float k=floor(vCol.a+.5);vec3 alb=lin(vCol.rgb),N=normalize(vWN),emi=vec3(0.);float ro=.35,me=0.,th=0.;float gr=texture2D(uNoise,vUv*.9+vPaint.a*7.).r;vec2 dq=vUv;if(vExt.y>.5){float j=floor(fract(vPaint.a*13.7)*4.);if(vExt.y<1.5)dq.x+=j*.25;else dq.y-=j*.0625;}
   if(k<1.5){if(k>.5)alb=lin(vPaint.rgb);ro=.26;me=k>.5?.35:.12;float dust=smoothstep(.75,.0,vGH)*.55*(.4+gr);alb=mix(alb,vec3(.23,.17,.12),dust*(1.-uWet));ro=mix(ro,.7,dust*(1.-uWet));if(vDmg>.05){float s=texture2D(uNoise,vUv*3.1+.3).g;float q=smoothstep(.62-vDmg*.35,.66-vDmg*.33,s)*vDmg;alb=mix(alb,vec3(.05),q);ro=mix(ro,.75,q);}}
   else if(k<2.5){alb=vec3(.012,.015,.016);ro=.05;}

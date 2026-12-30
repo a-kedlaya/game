@@ -32,19 +32,23 @@ export class Pipeline {
   mats() {
     this.mDown = fsq(`uniform sampler2D t;uniform vec2 px;uniform float pre,expo;void main(){vec3 c=texture2D(t,vUv+px*vec2(-1,-1)).rgb+texture2D(t,vUv+px*vec2(1,-1)).rgb+texture2D(t,vUv+px*vec2(-1,1)).rgb+texture2D(t,vUv+px*vec2(1,1)).rgb;c*=.25;if(pre>.5){c=min(c*expo,vec3(24.));float l=max(c.r,max(c.g,c.b));c*=smoothstep(.75,2.4,l)*(l-.55)/max(l,1e-4);c=max(c,0.);}gl_FragColor=vec4(c,1.);}`); this.mDown.uniforms = { t: f1(null), px: { value: new THREE.Vector2() }, pre: f1(0), expo: f1(1) };
     this.mUp = fsq(`uniform sampler2D t,b;uniform vec2 px;uniform float k;void main(){vec3 c=vec3(0.);for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){float w=(2.-abs(float(x)))*(2.-abs(float(y)))/16.;c+=texture2D(t,vUv+vec2(x,y)*px*1.1).rgb*w;}gl_FragColor=vec4(texture2D(b,vUv).rgb+c*k,1.);}`); this.mUp.uniforms = { t: f1(null), b: f1(null), px: { value: new THREE.Vector2() }, k: f1(.9) };
-    this.mOut = fsq(`uniform sampler2D t,b;uniform float expo,time,speed,hurt,fade,rain,night,sat,warm;uniform vec2 res;
+    this.mOut = fsq(`uniform sampler2D t,b;uniform float expo,time,speed,hurt,fade,rain,night,sat,warm,aa;uniform vec2 res;
 vec3 aces(vec3 v){v=mat3(.59719,.07600,.02840,.35458,.90834,.13383,.04823,.01566,.83777)*v;vec3 a=v*(v+.0245786)-.000090537,c=v*(.983729*v+.4329510)+.238081;v=a/c;return clamp(mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602)*v,0.,1.);}
 float hh(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+vec3 tp(vec2 p){vec3 c=texture2D(t,p).rgb;return c/(1.+max(c.r,max(c.g,c.b)));}
+// The lowest level draws without multisampling: find each stair-step and blur along it instead.
+vec3 smooth4(vec2 p){vec2 e=1./res;vec3 W=vec3(.299,.587,.114),m=tp(p);float a=dot(tp(p-e),W),b=dot(tp(p+vec2(e.x,-e.y)),W),c=dot(tp(p+vec2(-e.x,e.y)),W),d=dot(tp(p+e),W),k=dot(m,W),lo=min(k,min(min(a,b),min(c,d))),hi=max(k,max(max(a,b),max(c,d)));
+  vec2 g=vec2(c+d-a-b,a+c-b-d);g/=min(abs(g.x),abs(g.y))+max((a+b+c+d)*.03125,.0078);g=clamp(g,-8.,8.)*e;vec3 u=.5*(tp(p-g/6.)+tp(p+g/6.)),w=u*.5+.25*(tp(p-g*.5)+tp(p+g*.5));float l=dot(w,W);m=l<lo||l>hi?u:w;return m/max(.002,1.-max(m.r,max(m.g,m.b)));}
 void main(){vec2 uv=vUv,d=uv-.5;
   if(rain>.02){vec2 g=uv*vec2(res.x/res.y,1.)*9.;g.y+=floor(g.x)*.37;vec2 c=floor(g),f=fract(g)-.5;float r=hh(c),k=fract(time*.09+r*7.);vec2 o=(vec2(hh(c+3.),hh(c+7.))-.5)*.6;float s=.09*r+.03;float m=smoothstep(s,s*.35,length((f-o)*vec2(1.,.8)))*step(.72,r)*smoothstep(1.,.6,k)*rain;uv+=(f-o)*m*.12;}
-  vec3 c;if(speed>.01){c=vec3(0.);float m=dot(d,d)*speed;for(int i=0;i<6;i++)c+=texture2D(t,uv-d*m*(float(i)+hh(vUv*res+time))*.028).rgb;c/=6.;}else{c=texture2D(t,uv).rgb;vec2 e=1./res;vec3 n0=texture2D(t,uv+vec2(e.x,0.)).rgb,n1=texture2D(t,uv-vec2(e.x,0.)).rgb,n2=texture2D(t,uv+vec2(0.,e.y)).rgb,n3=texture2D(t,uv-vec2(0.,e.y)).rgb;c=clamp(c+(c-(n0+n1+n2+n3)*.25)*.7,min(c,min(min(n0,n1),min(n2,n3))),max(c,max(max(n0,n1),max(n2,n3))));} // sharpen edges without halos
+  vec3 c;if(speed>.01){c=vec3(0.);float m=dot(d,d)*speed;for(int i=0;i<6;i++)c+=texture2D(t,uv-d*m*(float(i)+hh(vUv*res+time))*.028).rgb;c/=6.;}else if(aa>.5)c=smooth4(uv);else{c=texture2D(t,uv).rgb;vec2 e=1./res;vec3 n0=texture2D(t,uv+vec2(e.x,0.)).rgb,n1=texture2D(t,uv-vec2(e.x,0.)).rgb,n2=texture2D(t,uv+vec2(0.,e.y)).rgb,n3=texture2D(t,uv-vec2(0.,e.y)).rgb;c=clamp(c+(c-(n0+n1+n2+n3)*.25)*.7,min(c,min(min(n0,n1),min(n2,n3))),max(c,max(max(n0,n1),max(n2,n3))));} // sharpen edges without halos
   c=c*expo+texture2D(b,uv).rgb*mix(.10,.20,night);
   c=aces(c*1.12);float l=dot(c,vec3(.2126,.7152,.0722));c=mix(vec3(l),c,1.10*sat);
   c=mix(c,c*vec3(1.035,1.,.94)+vec3(.006,.002,-.004),warm);c=mix(c,c*vec3(.93,1.,1.07),night*.35);
   c=pow(c,vec3(1.04));float v=1.-dot(d,d)*.62;c*=v;c=mix(c,vec3(.42,.02,.01)*(.4+l),hurt*smoothstep(.1,.5,length(d)));
   c=mix(c,vec3(0.),fade);c=mix(c*12.92,1.055*pow(max(c,vec3(.0031308)),vec3(1./2.4))-.055,step(.0031308,c));
   c+=(hh(vUv*res+fract(time)*61.)-.5)*.018;gl_FragColor=vec4(c,1.);}`);
-    this.mOut.uniforms = { t: f1(null), b: f1(null), expo: f1(1), time: U.uTime, speed: f1(0), hurt: f1(0), fade: f1(0), rain: f1(0), night: U.uNight, sat: f1(1), warm: f1(0), res: { value: new THREE.Vector2() } };
+    this.mOut.uniforms = { t: f1(null), b: f1(null), expo: f1(1), time: U.uTime, speed: f1(0), hurt: f1(0), fade: f1(0), rain: f1(0), night: U.uNight, sat: f1(1), warm: f1(0), aa: f1(0), res: { value: new THREE.Vector2() } };
   }
   depthRT(s, linear) { const d = new THREE.DepthTexture(s, s, THREE.UnsignedIntType); d.compareFunction = THREE.LessEqualCompare; d.minFilter = d.magFilter = THREE.LinearFilter; const t = new THREE.WebGLRenderTarget(s, s, { depthTexture: d, depthBuffer: true, generateMipmaps: false, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter }); return t; }
   setQuality(name) {
@@ -80,7 +84,7 @@ void main(){vec2 uv=vUv,d=uv-.5;
     const r = this.r, B = this.blm, M = this.mOut.uniforms; r.setRenderTarget(this.main); r.clear(); r.render(this.scene, cam);
     let src = this.main; B.forEach((t, i) => { const u = this.mDown.uniforms; u.t.value = src.texture; u.px.value.set(.5 / src.width, .5 / src.height); u.pre.value = i ? 0 : 1; u.expo.value = sky.expo; this.pass(this.mDown, t); src = t; });
     let up = B[B.length - 1].texture, uw = B[B.length - 1]; for (let i = B.length - 1; i > 0; i--) { const u = this.mUp.uniforms; u.t.value = up; u.b.value = B[i - 1].texture; u.px.value.set(1 / uw.width, 1 / uw.height); this.pass(this.mUp, B[i].up); up = B[i].up.texture; uw = B[i].up; }
-    M.t.value = this.main.texture; M.b.value = up; M.expo.value = sky.expo; M.speed.value = this.fx.speed; M.hurt.value = this.fx.hurt; M.fade.value = this.fx.fade; M.sat.value = this.fx.sat; M.rain.value = this.fx.lens ? sky.rain : 0; M.warm.value = clamp(1 - Math.abs(sky.sunY - .12) * 4) * (1 - sky.rain); this.pass(this.mOut, null);
+    M.t.value = this.main.texture; M.aa.value = this.main.samples ? 0 : 1; M.b.value = up; M.expo.value = sky.expo; M.speed.value = this.fx.speed; M.hurt.value = this.fx.hurt; M.fade.value = this.fx.fade; M.sat.value = this.fx.sat; M.rain.value = this.fx.lens ? sky.rain : 0; M.warm.value = clamp(1 - Math.abs(sky.sunY - .12) * 4) * (1 - sky.rain); this.pass(this.mOut, null);
   }
 
   // Top-down map of street light and occlusion, sampled by every surface.

@@ -195,7 +195,7 @@ class Batch {
   put(v) {
     if (this.n >= this.max) return; const i = this.n++, a = this.mesh.instanceMatrix.array, o = i * 16, y = v.yaw, p = v.pitch || 0, r = v.rollV || 0, cy = C(y), sy = S(y), cx = C(p), sx = S(p), cz = C(r), sz = S(r);
     a[o] = cy * cz + sy * sx * sz; a[o + 1] = cx * sz; a[o + 2] = -sy * cz + cy * sx * sz; a[o + 3] = 0; a[o + 4] = -cy * sz + sy * sx * cz; a[o + 5] = cx * cz; a[o + 6] = sy * sz + cy * sx * cz; a[o + 7] = 0; a[o + 8] = sy * cx; a[o + 9] = -sx; a[o + 10] = cy * cx; a[o + 11] = 0; a[o + 12] = v.x; a[o + 13] = v.y + (v.lift || 0); a[o + 14] = v.z; a[o + 15] = 1;
-    const q = i * 4; let b = this.iPaint.array; b[q] = v.paint[0] / 255; b[q + 1] = v.paint[1] / 255; b[q + 2] = v.paint[2] / 255; b[q + 3] = v.vari; b = this.iAnim.array; b[q] = v.spin; b[q + 1] = v.steerV || 0; b[q + 2] = 0; b[q + 3] = v.dmg || 0; b = this.iLite.array; b[q] = v.lightOn || 0; b[q + 1] = v.braking || 0; b[q + 2] = v.blink || 0; b[q + 3] = v.beacon || 0;
+    const q = i * 4; let b = this.iPaint.array; b[q] = v.paint[0] / 255; b[q + 1] = v.paint[1] / 255; b[q + 2] = v.paint[2] / 255; b[q + 3] = v.vari; b = this.iAnim.array; b[q] = v.spin; b[q + 1] = v.steerV || 0; b[q + 2] = v.fade || 0; b[q + 3] = v.dmg || 0; b = this.iLite.array; b[q] = v.lightOn || 0; b[q + 1] = v.braking || 0; b[q + 2] = v.blink || 0; b[q + 3] = v.beacon || 0;
   }
   done() { const m = this.mesh; m.count = this.n; m.visible = this.n > 0; if (this.n) { m.instanceMatrix.needsUpdate = true; m.instanceMatrix.updateRange.count = this.n * 16; for (const k of ['iPaint', 'iAnim', 'iLite']) { this[k].needsUpdate = true; this[k].updateRange.count = this.n * 4; } } this.n = 0; }
 }

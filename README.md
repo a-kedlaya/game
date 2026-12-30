@@ -16,16 +16,19 @@ Then open <http://localhost:8000>.
 
 | Key | Action |
 | --- | --- |
-| W A S D | Walk, or drive and steer |
-| Mouse | Look around |
-| Shift | Run |
+| Arrow keys | Walk, or drive and steer |
+| Mouse | Look around on foot |
+| Enter | Get in or out of a vehicle |
 | Space | Jump, or handbrake in a vehicle |
-| F | Get in or out of a vehicle |
+| Shift | Run |
 | E | Use, or start a job |
 | Q, or click | Punch |
 | H | Horn |
+| B | Look behind in a vehicle |
 | C, R, M | Camera, radio, map |
 | Esc | Pause |
+
+W A S D works in place of the arrow keys, and F in place of Enter.
 
 On a phone, the left thumb moves or steers and the right thumb looks around.
 

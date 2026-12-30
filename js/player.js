@@ -33,7 +33,7 @@ export function hurt(n, why) { if (G.safe) return; G.hp = clamp(G.hp - n, 0, 100
 export function stepMe(dt) {
   const m = G.me; m.t = (m.t || 0) + dt; if (m.punch > 0) m.punch = Math.max(0, m.punch - dt);
   if (took('enter')) { if (m.car) { if (!m.car.lockIn) unboard(); else G.fire('locked'); } else if (!m.enter && m.fall <= 0) { const v = nearCar(); if (v) board(v); } }
-  if (m.enter) { const e = m.enter, v = e.v; e.t += dt; const p = door(v, e.side), k = sstep(0, .26, e.t); m.x = lerp(e.x, p[0], k); m.z = lerp(e.z, p[1], k); m.y = damp(m.y, v.y, 10, dt); m.yaw = dampAng(m.yaw, v.yaw - e.side * PI / 2, 14, dt); m.sp = 2.4 * (1 - k); m.ph += dt * 8; if (e.t > .46) { m.enter = null; m.car = v; v.mode = 'player'; v.keep = 1; v.dyn = true; v.fixed = false; v.br = 0; v.driver = null; v.want = 0; m.vx = m.vz = 0; m.seat = v.T.pose; cam.off = angDiff(v.yaw, cam.yaw); cam.offT = .6; G.fire('ride', v); } return; }
+  if (m.enter) { const e = m.enter, v = e.v; e.t += dt; const p = door(v, e.side), k = sstep(0, .26, e.t); m.x = lerp(e.x, p[0], k); m.z = lerp(e.z, p[1], k); m.y = damp(m.y, v.y, 10, dt); m.yaw = dampAng(m.yaw, v.yaw - e.side * PI / 2, 14, dt); m.sp = 2.4 * (1 - k); m.ph += dt * 8; if (e.t > .46) { m.enter = null; m.car = v; v.mode = 'player'; v.keep = 1; v.dyn = true; v.fixed = false; v.br = 0; v.driver = null; v.want = 0; m.vx = m.vz = 0; m.seat = v.T.pose; cam.off = angDiff(v.yaw, cam.yaw); cam.offT = .2; cam.swing = 1; G.fire('ride', v); } return; }
   if (m.car) { wheel(m.car, dt); return; }
   if (m.fall > 0) { m.fall += dt; const g = ground(m.x, m.z, m.y + .5); m.vy -= 14 * dt; m.y += m.vy * dt; if (m.y < g.y) { m.y = g.y; m.vy = 0; m.vx *= Math.exp(-3 * dt); m.vz *= Math.exp(-3 * dt); } m.x += m.vx * dt; m.z += m.vz * dt; pushOut(m, .3, false); if (m.fall > m.down && G.mode === 'play') m.fall = 0; return; }
   // walking
@@ -56,7 +56,7 @@ export function stepCam(c3, dt, aspect) {
   const sx = I.lookX, sy = I.lookY; I.lookX = I.lookY = 0; if (took('cam')) { cam.mode = (cam.mode + 1) % 3; G.fire('camMode', cam.mode); }
   let px, py, pz, dist, h, tyaw; cam.pitch = clamp(cam.pitch + sy, -.35, 1.15);
   if (v) {
-    const T = v.T, sp = Math.abs(v.sp); if (Math.abs(sx) > .0004 || Math.abs(sy) > .0004) cam.offT = 1.6; cam.off += sx; cam.offT -= dt; if (cam.offT < 0) { const k = 1 - Math.exp(-(1.1 + sp * .16) * dt); cam.off = angDiff(0, cam.off) * (1 - k); cam.pitch = lerp(cam.pitch, .13, k * .8); }
+    const T = v.T, sp = Math.abs(v.sp); if (Math.abs(sx) > .0004 || Math.abs(sy) > .0004) { cam.offT = 1.6; cam.swing = 0; } cam.off += sx; cam.offT -= dt; if (Math.abs(cam.off) < .03) cam.swing = 0; if (cam.offT < 0) { const k = 1 - Math.exp(-((cam.swing ? 3.6 : 1.1) + sp * .16) * dt); /* swing in quickly behind a vehicle just boarded */ cam.off = angDiff(0, cam.off) * (1 - k); cam.pitch = lerp(cam.pitch, .13, k * .8); }
     const trav = sp > 3 && v.sp > 0 ? Math.atan2(v.vx, v.vz) : v.yaw; cam.rot = cam.snap ? v.yaw : dampAng(cam.rot, v.yaw + clamp(angDiff(v.yaw, trav), -.5, .5) * .45, T.two ? 6 : 5, dt); tyaw = cam.rot + cam.off + (I.back ? PI : 0); cam.yaw = tyaw;
     if (cam.mode === 2) { const eye = T.pose === 'auto' ? [0, 1.355, port ? .28 : .10] : T.two ? [0, 1.52, .1] : v.type === 'bus' ? [-.7, 2.25, 5.35] : v.type === 'tanker' ? [-.5, 2.15, 2.85] : v.type === 'goods' ? [-.3, 1.62, 1.7] : [-.05, T.H * .84, .74], cy = C(v.yaw), sy2 = S(v.yaw); const x = v.x + cy * eye[0] + sy2 * eye[2], z = v.z - sy2 * eye[0] + cy * eye[2], y = v.y + eye[1] + v.lift; const a = v.yaw + cam.off + (I.back ? PI : 0), p = -v.pitch * .7 - (cam.pitch - .13) * .8; c3.position.set(x, y, z); look.set(x + S(a) * C(p), y + S(p) - .05, z + C(a) * C(p)); c3.up.set(S(v.rollV * .5) * -C(a), 1, S(v.rollV * .5) * S(a)).normalize(); c3.lookAt(look); c3.up.set(0, 1, 0); cam.x = x; cam.y = y; cam.z = z; fin(c3, aspect, 8 + sp * .25); cam.snap = 0; return; }
     dist = T.cam[0] * (cam.mode === 1 ? 1.45 : 1) * (port ? 1.16 : 1) + sp * .022; h = T.cam[1] * (cam.mode === 1 ? 1.25 : 1); px = v.x; py = v.y + T.H * .72; pz = v.z;
@@ -64,5 +64,18 @@ export function stepCam(c3, dt, aspect) {
   const pit = cam.pitch, ex = px - S(tyaw) * C(pit) * dist, ez = pz - C(tyaw) * C(pit) * dist, ey = py + S(pit) * dist + h * .55; const k = cam.snap ? 1 : 1 - Math.exp(-(v ? 14 : 18) * dt); cam.tx = lerp(cam.tx, px, cam.snap ? 1 : 1 - Math.exp(-26 * dt)); cam.ty = lerp(cam.ty, py, k); cam.tz = lerp(cam.tz, pz, cam.snap ? 1 : 1 - Math.exp(-26 * dt));
   let q = blocked(cam.tx, cam.ty + .25, cam.tz, ex, ey, ez, .22); q = Math.max(.16, q); cam.clip = cam.snap ? q : q < (cam.clip ?? 1) ? q : damp(cam.clip ?? 1, q, 3, dt); const X = lerp(cam.tx, ex, cam.clip), Z = lerp(cam.tz, ez, cam.clip); let Y = lerp(cam.ty + .25, ey, cam.clip) + (1 - cam.clip) * (v ? 1.5 + v.T.H * .35 : .35); const gy = ground(X, Z, Y).y + .32; if (Y < gy) Y = gy; cam.x = X; cam.y = Y; cam.z = Z; cam.snap = 0;
   cam.shake = Math.max(0, cam.shake - dt * 2.4); const sh = cam.shake * cam.shake * .32, t = G.t * 37; c3.position.set(X + S(t) * sh, Y + S(t * 1.3 + 1) * sh, Z + S(t * .9 + 2) * sh); look.set(cam.tx, cam.ty + (v ? .15 : .12), cam.tz); c3.up.set(0, 1, 0); c3.lookAt(look); fin(c3, aspect, v ? Math.min(13, Math.abs(v.sp) * .36) : m.sp > 5 ? 4 : 0);
+}
+// Vehicles that come between the camera and the player fade out, so a bus pulling up behind never fills the screen.
+export function clearView(e, dt) {
+  const m = G.me, v = m.car, tx = v ? v.x : m.x, tz = v ? v.z : m.z, ty = v ? v.y + v.T.H * .75 : m.y + .55, off = cam.cine || (v && cam.mode === 2);
+  for (const o of G.cars) {
+    const dx = o.x - e.x, dz = o.z - e.z; let hit = false;
+    if (!off && o !== v && !o.T.two && dx * dx + dz * dz < 260) { // the line of sight, clipped against the vehicle's box
+      const c = C(o.yaw), s = S(o.yaw), hw = o.T.W * .5 + .35, hl = o.T.L * .5 + .35, top = o.T.H + (o.T.H > 2.2 ? .25 : 0); let a = 0, b = v ? .9 : .86;
+      for (const [p, q, lo, hi] of [[dz * s - dx * c, (tx - o.x) * c - (tz - o.z) * s, -hw, hw], [-dx * s - dz * c, (tx - o.x) * s + (tz - o.z) * c, -hl, hl], [e.y - o.y, ty - o.y, -.3, top]]) { const d = q - p; if (Math.abs(d) < 1e-6) { if (p < lo || p > hi) b = -1; } else { const u = (lo - p) / d, w = (hi - p) / d; a = Math.max(a, Math.min(u, w)); b = Math.min(b, Math.max(u, w)); } }
+      hit = a <= b;
+    }
+    o.fade = clamp((o.fade || 0) + (hit ? 5 : -4) * dt);
+  }
 }
 function fin(c3, aspect, add = 0) { cam.fov = lerp(cam.fov, 58 + add, .08); const base = cam.fov, hf = 2 * Math.atan(Math.tan(base * PI / 360) * aspect), minH = 45 * PI / 180; c3.fov = hf < minH ? Math.min(84, 2 * Math.atan(Math.tan(minH / 2) / aspect) * 180 / PI) + add * .4 : base; c3.aspect = aspect; c3.updateProjectionMatrix(); c3.updateMatrixWorld(); c3.matrixWorldInverse.copy(c3.matrixWorld).invert(); c3.getWorldDirection(D); const l = hyp(D.x, D.z) || 1; G.cam = { x: c3.position.x, y: c3.position.y, z: c3.position.z, fx: D.x / l, fz: D.z / l, cos: Math.cos(Math.atan(Math.tan(c3.fov * PI / 360) * aspect) + .08) }; }
