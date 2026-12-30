@@ -5,6 +5,9 @@
 <title>Ring Road Bengaluru</title>
 <meta name="claude:search" content="An original open-world 3D driving game set in a compressed Bengaluru. Walk, drive autos, scooters, buses and water tankers, take story missions and side jobs, dodge the police and explore M.G. Road, Majestic, Cubbon Park, Lalbagh, Silk Board and Bellandur. Realistic lighting with day, night and monsoon rain. Plays on phones with touch controls and on computers with a keyboard. Also called an open-world city sandbox or crime-comedy driving game.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="description" content="An open-world driving game set in a compressed Bengaluru. Drive autos, scooters, buses and water tankers, take story missions and dodge the police.">
+<meta name="theme-color" content="#0d1210">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%230b6b3f'/%3E%3Cpath transform='translate(17 12) scale(.76)' d='M43 4 70 36H53v18c0 14 24 8 24 28v14H61V84c0-8-18-6-18-6s-18-2-18 6v12H9V82c0-20 24-14 24-28V36H16z' fill='%23fff'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Kannada:wght@600;700;800&family=Overpass:wght@600;700;800;900&display=swap">
 <style>
 /* Everything on screen is built like a Karnataka road sign: green plates, white rules, yellow for the thing to do next. */
@@ -36,9 +39,16 @@ canvas#view{position:fixed;inset:0;width:100%;height:100%;display:block}
 #bar i{position:absolute;inset:0;right:auto;width:0;background:#2d3330}
 #bar i::after{content:"";position:absolute;inset:7px 0;background:repeating-linear-gradient(90deg,var(--y) 0 18px,transparent 18px 32px)}
 #menu{display:flex;flex-wrap:wrap;gap:10px;width:100%}
+#acct{display:flex;align-items:center;gap:11px;min-height:40px;font-weight:700;line-height:1.25;text-shadow:0 1px 8px rgba(0,0,0,.5)}
+#acct svg{flex:none;width:30px;height:30px;fill:none;stroke:var(--y);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#title.boot #acct{display:none}#acct small{display:block;font-size:15px;font-weight:600;overflow-wrap:anywhere}
+#acct>div{display:flex;align-items:center;gap:11px}#acct{flex-wrap:wrap;gap:10px 16px}#signRow{gap:8px!important;flex-wrap:wrap}#signRow button{padding:11px 15px 9px;min-height:46px;font-size:16px}
+#bOut{padding:8px 12px 6px;min-height:40px;border-radius:9px;background:rgba(9,16,12,.6);box-shadow:0 0 0 1.5px rgba(255,255,255,.65);font-size:15px;font-weight:700}
+.gg{display:flex;align-items:center;justify-content:center;gap:10px}
 .go{background:var(--y);color:var(--ink);border-radius:12px;padding:14px 26px 12px;font-size:20px;font-weight:800;min-height:52px;box-shadow:inset 0 0 0 2px var(--y),inset 0 0 0 4px var(--ink)}
 .alt{background:var(--w);color:var(--ink);border-radius:12px;padding:14px 20px 12px;min-height:52px;font-weight:800;box-shadow:inset 0 0 0 2px var(--w),inset 0 0 0 4px var(--ink)}
 .go:active,.alt:active{transform:translateY(2px)}
+@media (max-height:430px) and (min-width:500px){#title{gap:10px;padding-top:calc(12px + var(--st));padding-bottom:calc(14px + var(--sb))}#title p{max-width:none}#sign{padding:11px 20px 8px 18px}#sign h1{font-size:40px}#sign .kn{font-size:32px}#sign svg{width:56px}}
 </style>
 <section id="title" class="boot">
   <div id="sign" class="plate"><div class="kn" lang="kn">ರಿಂಗ್ ರೋಡ್</div><h1>Ring Road</h1>
@@ -46,6 +56,7 @@ canvas#view{position:fixed;inset:0;width:100%;height:100%;display:block}
   <div id="boot"><p id="bootText">Fetching the 3D engine</p><div id="bar" role="progressbar" aria-label="Loading"><i></i></div></div>
   <p id="tag" hidden>An open-world Bengaluru. Every shop, story and tune in it is made up.</p>
   <div id="menu" hidden><button class="go" id="bStart">Start</button><button class="alt" id="bNew" hidden>New game</button><button class="alt" id="bHow">How to play</button></div>
+  <div id="acct" hidden><div role="status"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.2" r="3.7"/><path d="M4.6 20c.6-4 3.6-6 7.4-6s6.8 2 7.4 6"/></svg><span><span id="acctT"></span><small id="acctS"></small></span></div><button id="bOut" hidden>Sign out</button><div id="signRow" hidden><button class="alt gg" id="bGoogle"><span>Continue with Google</span></button><button class="alt" id="bEmail">Use email</button></div></div>
 </section>
 
 <style>
@@ -157,6 +168,11 @@ body.keys #touch{display:none}
 .row>span{flex:1 0 118px}
 .opt{border-radius:9px;min-height:44px;padding:9px 13px 7px;background:var(--gd);font-size:15px}
 .opt[aria-pressed=true]{background:var(--y);color:var(--ink)}
+.pick{display:grid;gap:10px}.pick button{text-align:left;font-size:18px;line-height:1.25;padding:13px 20px 11px}.pick small{display:block;font-size:15px;font-weight:600;line-height:1.3;margin-top:1px;text-wrap:balance}
+#signF{display:grid;gap:6px}#signF label{font-weight:700;font-size:15px}#signF input{width:100%;font:600 17px/1.3 Overpass,sans-serif;color:var(--ink);background:#fff;border:0;border-radius:9px;padding:13px 14px 11px;min-height:48px;margin-bottom:7px;user-select:text;-webkit-user-select:text;touch-action:auto}#signF input:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+.pw{position:relative}#signF .pw input{padding-right:78px}#signV{position:absolute;right:4px;top:4px;height:40px;padding:3px 13px 0;border-radius:7px;color:var(--gd);font-weight:800;font-size:15px}
+#signX{background:#fff;color:#94190f;border-radius:9px;padding:10px 14px 8px;margin-bottom:6px}#signX.good{color:var(--gd)}#signN{font-size:15px;margin:-4px 0 6px!important}#signF .go{margin-top:3px}#signS button:disabled,#signS input:disabled{opacity:.6}
+.or{display:flex;align-items:center;gap:12px;font-size:15px;font-weight:600}.or::before,.or::after{content:"";flex:1;height:2px;background:rgba(255,255,255,.45)}
 .keys{display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr);gap:7px 14px;font-weight:600}
 .keys b{color:var(--y);font-weight:800}
 #mapS{padding:0;align-content:stretch;justify-items:stretch;background:#16211b;overflow:hidden}
@@ -180,8 +196,13 @@ body.keys #touch{display:none}
 <section id="pauseS" class="sheet" hidden><div class="card plate"><h2>Paused</h2>
   <div class="row" id="oQ"><span>Graphics</span></div><div class="row" id="oS"><span>Sound</span></div><div class="row" id="oM"><span>Radio volume</span></div><div class="row" id="oK"><span>Sky</span></div><div class="row" id="oF" hidden><span>Screen</span></div>
   <p id="soft" hidden>This browser is drawing the game without the graphics chip, so it looks rough and runs slowly. Turn on graphics acceleration in the browser’s settings, then restart the browser.</p>
-  <p id="stats"></p>
-  <div class="row"><button class="go" id="bResume">Resume</button><button class="alt" id="bMap2">Map</button><button class="alt" id="bHow2">Controls</button><button class="alt" id="bQuitJob" hidden>Drop this job</button></div></div></section>
+  <p id="stats"></p><p id="savedL"></p>
+  <div class="row"><button class="go" id="bResume">Resume</button><button class="alt" id="bMap2">Map</button><button class="alt" id="bHow2">Controls</button><button class="alt" id="bQuitJob" hidden>Drop this job</button><button class="alt" id="bAcct" hidden>Sign in</button></div></div></section>
+<section id="signS" class="sheet" hidden><div class="card plate"><h2 id="signH">Sign in</h2><p>Your game is saved to your account and opens on any device.</p>
+  <button class="alt gg" id="signG" type="button" data-first><span>Continue with Google</span></button><div class="or">or use your email</div>
+  <form id="signF" novalidate><label for="signE">Email</label><input id="signE" name="email" type="email" inputmode="email" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="254"><label for="signW">Password</label><div class="pw"><input id="signW" name="password" type="password" autocomplete="current-password" maxlength="200"><button type="button" id="signV" aria-pressed="false">Show</button></div><p id="signN" hidden>At least 6 characters.</p><p id="signX" role="alert" hidden></p><button class="go" id="signB" type="submit">Sign in</button></form>
+  <div class="row"><button class="opt" type="button" id="signT">Create an account</button><button class="opt" type="button" id="signR">Forgot password</button><button class="opt" type="button" id="signC" data-close>Back</button></div></div></section>
+<section id="askS" class="sheet" hidden><div class="card plate"><h2></h2><p></p><div class="pick"></div></div></section>
 <section id="mapS" class="sheet" hidden><canvas id="big2" aria-label="City map"></canvas><div id="mapKey"></div><div id="mapBar"><p><span class="forT">Tap a place to set a route. Pinch to zoom.</span><span class="forK">Click a place to set a route. Arrow keys move the map.</span></p><div><button class="alt" id="bIn" aria-label="Zoom in">+</button><button class="alt" id="bOut" aria-label="Zoom out">−</button><button class="alt" id="bAll">Whole city</button><button class="go" id="bMapX">Close</button></div></div></section>
 <section id="lostS" class="sheet" hidden><div class="card plate"><h2>Graphics stopped</h2><p>This device took back the memory the city was using. Your game is saved.</p><button class="go" id="bReload">Reload</button></div></section>
 <section id="chS" class="sheet" hidden><div class="slip"><div class="kn" lang="kn">ದಂಡ ಚೀಟಿ</div><h2>Challan</h2><dl id="fines"></dl><div class="tot"><span>Total</span><span id="fineT"></span></div><p id="fineP"></p><button class="go" id="bPay">Pay and leave</button></div></section>

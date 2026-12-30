@@ -1,0 +1,28 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // One saved game per player, named after their user id. Only that player can read, change or delete it.
+    match /saves/{uid} {
+      function mine() {
+        return request.auth != null && request.auth.uid == uid;
+      }
+      function short(s) {
+        return s is string && s.size() < 100;
+      }
+      function ticks(m) {
+        return m is map && m.size() < 100 && m.values().hasOnly([1]);
+      }
+      // What js/save.js writes, and nothing else, so nobody can use this as free storage.
+      function game(d) {
+        return d.keys().hasOnly(['v', 'id', 'rev', 'at', 'started', 'money', 'done', 'coffee', 'best', 'fares', 'drops', 't', 'x', 'z', 'yaw'])
+          && short(d.id) && short(d.rev) && d.started is bool && ticks(d.done) && ticks(d.coffee)
+          && d.best is map && d.best.keys().hasOnly(['lap']) && d.best.get('lap', 1) is number
+          && d.v is number && d.at is number && d.money is number && d.fares is number && d.drops is number && d.t is number && d.yaw is number
+          && (d.x == null || d.x is number) && (d.z == null || d.z is number);
+      }
+      allow read, delete: if mine();
+      allow create, update: if mine() && game(request.resource.data);
+    }
+  }
+}

@@ -1,5 +1,5 @@
 // Vehicle models, all built from curves and boxes, plus the instanced fleet that draws them. No real makes or badges.
-import { Geo, RNG, clamp, lerp, hyp, PI, TAU } from './util.js';
+import { Geo, RNG, clamp, lerp, hyp, PI, TAU, refill } from './util.js';
 import { canvas, canvasTex, drawText, KN, LA } from './textures.js';
 const THREE = window.THREE, S = Math.sin, C = Math.cos;
 
@@ -240,7 +240,7 @@ class Batch {
     a[o] = cy * cz + sy * sx * sz; a[o + 1] = cx * sz; a[o + 2] = -sy * cz + cy * sx * sz; a[o + 3] = 0; a[o + 4] = -cy * sz + sy * sx * cz; a[o + 5] = cx * cz; a[o + 6] = sy * sz + cy * sx * cz; a[o + 7] = 0; a[o + 8] = sy * cx; a[o + 9] = -sx; a[o + 10] = cy * cx; a[o + 11] = 0; a[o + 12] = v.x; a[o + 13] = v.y + (v.lift || 0); a[o + 14] = v.z; a[o + 15] = 1;
     const q = i * 4; let b = this.iPaint.array; b[q] = v.paint[0] / 255; b[q + 1] = v.paint[1] / 255; b[q + 2] = v.paint[2] / 255; b[q + 3] = v.vari; b = this.iAnim.array; b[q] = v.spin; b[q + 1] = v.steerV || 0; b[q + 2] = v.fade || 0; b[q + 3] = v.dmg || 0; b = this.iLite.array; b[q] = v.lightOn || 0; b[q + 1] = v.braking || 0; b[q + 2] = v.blink || 0; b[q + 3] = v.beacon || 0; b = this.iDoor.array; b[i * 2] = v.dl || 0; b[i * 2 + 1] = v.dr || 0;
   }
-  done() { const m = this.mesh; m.count = this.n; m.visible = this.n > 0; if (this.n) { m.instanceMatrix.needsUpdate = true; m.instanceMatrix.updateRange.count = this.n * 16; for (const k of ['iPaint', 'iAnim', 'iLite']) { this[k].needsUpdate = true; this[k].updateRange.count = this.n * 4; } this.iDoor.needsUpdate = true; this.iDoor.updateRange.count = this.n * 2; } this.n = 0; }
+  done() { const m = this.mesh; m.count = this.n; m.visible = this.n > 0; if (this.n) { refill(m.instanceMatrix, this.n * 16); for (const k of ['iPaint', 'iAnim', 'iLite']) refill(this[k], this.n * 4); refill(this.iDoor, this.n * 2); } this.n = 0; }
 }
 export class Fleet {
   constructor(scene, mat) { this.b = {}; for (const k in TYPES) { const T = TYPES[k], two = T.two, big = k === 'bus' || k === 'tanker'; const a = this.b[k] = [new Batch(T.geo(0), mat, two ? 60 : big ? 10 : 26), new Batch(T.geo(1), mat, two ? 200 : big ? 14 : 70)]; for (const q of a) scene.add(q.mesh); } }

@@ -1,5 +1,5 @@
 // Frame pipeline: shadows, wet-road mirror, main HDR pass, bloom, film-style grade.
-import { clamp, lerp, hyp, PI, TAU } from './util.js';
+import { clamp, lerp, hyp, PI, TAU, refill } from './util.js';
 import { U, MAP, f1, glowMat, poolMat } from './materials.js';
 import { W } from './world.js';
 import { sky } from './sky.js';
@@ -105,7 +105,7 @@ export class Glows {
   constructor(tex, max) { const g = this.g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0], 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 1, 0, 1, 1, 0, 1], 2)); g.setIndex([0, 1, 2, 0, 2, 3]); this.p = new Float32Array(max * 4); this.c = new Float32Array(max * 4); this.ap = new THREE.InstancedBufferAttribute(this.p, 4); this.ac = new THREE.InstancedBufferAttribute(this.c, 4); this.ap.setUsage(THREE.DynamicDrawUsage); this.ac.setUsage(THREE.DynamicDrawUsage); g.setAttribute('iP', this.ap); g.setAttribute('iC', this.ac); g.instanceCount = 0; this.max = max; this.n = 0; const m = this.mesh = new THREE.Mesh(g, glowMat(tex)); m.frustumCulled = false; m.renderOrder = 20; m.userData.noCast = true; }
   begin() { this.n = 0; }
   add(x, y, z, s, r, g, b) { if (this.n >= this.max) return; const i = this.n++ * 4, p = this.p, c = this.c; p[i] = x; p[i + 1] = y; p[i + 2] = z; p[i + 3] = s; c[i] = r; c[i + 1] = g; c[i + 2] = b; }
-  end() { this.g.instanceCount = this.n; this.ap.needsUpdate = this.ac.needsUpdate = true; this.ap.updateRange.count = this.ac.updateRange.count = this.n * 4; }
+  end() { this.g.instanceCount = this.n; if (this.n) { refill(this.ap, this.n * 4); refill(this.ac, this.n * 4); } }
 }
 // ---- light pools thrown on the road by traffic ------------------------------------------------------------------
 export class Pools {

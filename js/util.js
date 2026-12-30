@@ -8,6 +8,8 @@ export const damp = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt));
 export const angDiff = (a, b) => { let d = (b - a) % TAU; if (d > PI) d -= TAU; if (d < -PI) d += TAU; return d; };
 export const dampAng = (a, b, k, dt) => a + angDiff(a, b) * (1 - Math.exp(-k * dt));
 export const hyp = Math.hypot;
+// Marks the first n numbers of a buffer that is refilled every frame, so that only those go to the graphics chip.
+export const refill = (a, n) => { a.needsUpdate = true; a.clearUpdateRanges(); a.addUpdateRange(0, n); };
 export const dist2 = (ax, az, bx, bz) => (ax - bx) * (ax - bx) + (az - bz) * (az - bz);
 
 export function RNG(seed) {

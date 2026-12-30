@@ -2,6 +2,8 @@
 
 An open-world driving game set in a compressed Bengaluru. It runs in a browser on a phone or a computer, with no build step. Every shop, story and tune in it is made up.
 
+**Play it: <https://ring-road-bengaluru.vercel.app>**
+
 ## Run it
 
 It needs a browser with WebGL 2. Opening `index.html` straight from disk will not work, because browsers block JavaScript modules there. Serve the folder instead:
@@ -46,7 +48,26 @@ On the map, click or tap a place to set a route. **Whole city** shows everything
 - Day and night, monsoon rain and wet-road reflections
 - Majestic, M.G. Road and the metro, Cubbon Park, Vidhana Soudha, Lalbagh, Silk Board, Bellandur lake and Whitefield
 
-Progress is saved in the browser's local storage.
+## Saved games
+
+Anyone can play without an account. Progress is then saved in that browser only.
+
+Players who sign in, with Google or with an email address and a password, get their game saved to their account, so it opens on any device. Other players can't read it. If two devices have different games, the game asks which one to keep.
+
+On the game's Claude page there is no separate sign-in: it saves to the Claude account of the page's owner, and visitors save in their browser only.
+
+## Your own copy
+
+The game is plain files, so any static host works. On Vercel, import the repository with no framework and no build command. Every push to `main` then updates the site.
+
+Sign-in and saves use [Firebase](https://firebase.google.com), and its no-cost plan is enough. To use your own project:
+
+1. In the Firebase console, create a project and add a web app to it.
+2. Put the web app's settings in `js/firebase-config.js`. They are not secret, because every visitor's browser gets them.
+3. Under **Authentication**, turn on **Google** and **Email/Password**. In its settings, add your site's address to the authorized domains.
+4. Create a **Firestore** database in production mode, then publish the contents of `firestore.rules` as its rules. They stop players from reading or changing each other's saves.
+
+For a copy without accounts, replace the settings with `export default null;`.
 
 ## Code
 
@@ -70,13 +91,19 @@ Progress is saved in the browser's local storage.
 | `js/board.js` | Getting in and out of vehicles, for the player, passengers and police |
 | `js/police.js` | Heat level, pursuit and fines |
 | `js/missions.js` | Story, side jobs and pickups |
+| `js/save.js` | The saved game, in the browser and in the player's account |
+| `js/signin.js` | Signing in, and where each kind of account keeps its save |
+| `js/firebase-config.js` | Which Firebase project the site uses |
 | `js/audio.js` | Generated sound and three radio stations |
 | `js/ui.js` | HUD, maps, touch, keyboard and mouse |
 | `js/util.js` | Maths, random numbers and geometry helpers |
+| `firestore.rules` | What a player may read and write in the database |
+| `vercel.json` | Security headers for the hosted site |
 
 ## Credits
 
 - [three.js](https://threejs.org) r159, MIT licence, included in `lib/`
+- [Firebase JavaScript SDK](https://github.com/firebase/firebase-js-sdk) 13.5.1, Apache 2.0 licence, bundled into `lib/firebase.js`. The licences of its parts are in `lib/firebase.LICENSE.txt`
 - Anek Kannada and Overpass, loaded from Google Fonts
 
 There are no image, model or audio files. Everything else is generated in code.

@@ -1,5 +1,5 @@
 // Repeated street objects, drawn as instances and refilled each frame with whatever is close enough to matter.
-import { RNG, Geo, clamp, lerp, hyp, PI, TAU, hex, shade } from './util.js';
+import { RNG, Geo, clamp, lerp, hyp, PI, TAU, hex, shade, refill } from './util.js';
 import { W } from './world.js';
 import { plateUV } from './textures.js';
 const THREE = window.THREE, S = Math.sin, C = Math.cos, WHITE = [255, 255, 255];
@@ -21,7 +21,7 @@ class Family {
       const dx = i.x - cx, dz = i.z - cz, d2 = dx * dx + dz * dz; if (d2 > mf2 || i.gone) continue; const d = Math.sqrt(d2); if (d > 48 && (dx * fx + dz * fz) < d * wide - 9) continue;
       for (const p of this.parts) { if (d < p.near * scale || d >= p.far * scale || p.n >= p.max) continue; const a = p.mesh.instanceMatrix.array, o = p.n * 16; if (i.live && i.q) { i.q.toArray(a, o); } else for (let k = 0; k < 16; k++) a[o + k] = i._m[k]; if (p.v) p.v.array[p.n] = i.v || 0; p.n++; }
     }
-    for (const p of this.parts) { p.mesh.count = p.n; p.mesh.visible = p.n > 0; if (p.n) { p.mesh.instanceMatrix.needsUpdate = true; p.mesh.instanceMatrix.updateRange.count = p.n * 16; if (p.v) { p.v.needsUpdate = true; p.v.updateRange.count = p.n; } } }
+    for (const p of this.parts) { p.mesh.count = p.n; p.mesh.visible = p.n > 0; if (p.n) { refill(p.mesh.instanceMatrix, p.n * 16); if (p.v) refill(p.v, p.n); } }
   }
 }
 export function fillProps(cam, scale) { const e = cam.matrixWorld.elements, l = hyp(e[8], e[10]) || 1, fx = -e[8] / l, fz = -e[10] / l, wide = l < .55 ? -1 : Math.cos(Math.min(PI, (cam.fov * PI / 360) * Math.max(1, cam.aspect) * 1.25 + .28)); for (const s of sets) s.fill(e[12], e[14], fx, fz, wide, scale); }
