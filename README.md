@@ -44,7 +44,7 @@ On the map, click or tap a place to set a route. **Whole city** shows everything
 - Six story missions, auto fares, dosa deliveries and a timed Ring Road lap
 - Eleven vehicle types, from autos and scooters to buses and water tankers
 - Front doors that open, and people who climb in, get out or are pulled out of the seat
-- Traffic that follows signals, and police who chase by car and on foot
+- Traffic that follows signals, and police who chase by car and on foot. The pause screen can call off a chase, or switch the police off
 - Day and night, monsoon rain and wet-road reflections
 - Majestic, M.G. Road and the metro, Cubbon Park, Vidhana Soudha, Lalbagh, Silk Board, Bellandur lake and Whitefield
 
@@ -99,6 +99,11 @@ For a copy without accounts, replace the settings with `export default null;`.
 | `js/util.js` | Maths, random numbers and geometry helpers |
 | `firestore.rules` | What a player may read and write in the database |
 | `vercel.json` | Security headers for the hosted site |
+
+## Contributors
+
+- Abhiram Kedlaya ([a-kedlaya](https://github.com/a-kedlaya))
+- Claude
 
 ## Credits
 

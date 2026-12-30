@@ -5,7 +5,7 @@ import { TYPES, paintFor } from './vehicles.js';
 const S = Math.sin, C = Math.cos;
 
 export const G = {
-  t: 0, real: 0, mode: 'title', cars: [], peds: [], loose: [], money: 500, heat: 0, heatT: 0, hp: 100, focus: { x: 0, y: 0, z: 0, vx: 0, vz: 0 },
+  t: 0, real: 0, mode: 'title', cars: [], peds: [], loose: [], money: 500, heat: 0, heatT: 0, police: true, /* the player can switch them off */ hp: 100, focus: { x: 0, y: 0, z: 0, vx: 0, vz: 0 },
   me: { x: 0, y: 0, z: 0, yaw: 0, vx: 0, vz: 0, vy: 0, ph: 0, sp: 0, car: null, air: 0, punch: 0, fall: 0, down: 2.2, look4: null, kind: 'hero', seed: 1, onGround: true },
   cam: { x: 0, y: 3, z: 0, fx: 0, fz: 1, cos: .5 }, obst: [], wet: 0, rain: 0, hour: 17, lamps: 0, on(k, f) { (this.h ||= {})[k] = (this.h[k] || []).concat(f); }, fire(k, ...a) { for (const f of this.h?.[k] || []) f(...a); }, R: RNG(Date.now() & 0xffffff),
 };

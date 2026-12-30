@@ -166,6 +166,7 @@ body.keys #touch{display:none}
 .card p{margin:0;font-weight:600}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .row>span{flex:1 0 118px}
+@media (pointer:coarse){#pauseS h2{order:-2}#pauseS .acts{order:-1}} /* on a phone the way back into the game comes first, not after a scroll */
 .opt{border-radius:9px;min-height:44px;padding:9px 13px 7px;background:var(--gd);font-size:15px}
 .opt[aria-pressed=true]{background:var(--y);color:var(--ink)}
 .pick{display:grid;gap:10px}.pick button{text-align:left;font-size:18px;line-height:1.25;padding:13px 20px 11px}.pick small{display:block;font-size:15px;font-weight:600;line-height:1.3;margin-top:1px;text-wrap:balance}
@@ -191,13 +192,13 @@ body.keys #touch{display:none}
 <section id="howS" class="sheet" hidden><div class="card plate"><h2>How to play</h2>
   <div class="keys" id="howTouch"><b>Left thumb</b><span>Walk, or steer when driving</span><b>Right thumb</b><span>Drag to look around</span><b>Get in</b><span>Shows up beside any vehicle</span><b>Yellow plate</b><span>The next story job</span><b>Map</b><span>Tap the map button, then a place to set a route</span></div>
   <div class="keys" id="howKeys"><b>Arrow keys</b><span>Walk, or drive and steer</span><b>Mouse</b><span>Look around on foot. Click the game first</span><b>Enter</b><span>Get in or out of a vehicle</span><b>Space</b><span>Jump, or handbrake in a vehicle</span><b>Shift</b><span>Run</span><b>E</b><span>Use, start a job</span><b>Q, click</b><span>Punch</span><b>H</b><span>Horn</span><b>B</b><span>Look behind in a vehicle</span><b>M</b><span>Open or close the map</span><b>C, R</b><span>Camera, radio</span><b>Esc</b><span>Pause, and get the mouse back</span></div>
-  <p>Chillies show how badly the police want you. Get out of sight until they fade, or repaint at a garage. Drive an auto and press Meter for fares. Coffee brings your health back.</p>
+  <p>Chillies show how badly the police want you. Get out of sight until they fade, or repaint at a garage. The pause screen can remove them, or switch the police off. Drive an auto and press Meter for fares. Coffee brings your health back.</p>
   <button class="go" data-close>Got it</button></div></section>
 <section id="pauseS" class="sheet" hidden><div class="card plate"><h2>Paused</h2>
-  <div class="row" id="oQ"><span>Graphics</span></div><div class="row" id="oS"><span>Sound</span></div><div class="row" id="oM"><span>Radio volume</span></div><div class="row" id="oK"><span>Sky</span></div><div class="row" id="oF" hidden><span>Screen</span></div>
+  <div class="row" id="oP"><span>Police</span></div><div class="row" id="oQ"><span>Graphics</span></div><div class="row" id="oS"><span>Sound</span></div><div class="row" id="oM"><span>Radio volume</span></div><div class="row" id="oK"><span>Sky</span></div><div class="row" id="oF" hidden><span>Screen</span></div>
   <p id="soft" hidden>This browser is drawing the game without the graphics chip, so it looks rough and runs slowly. Turn on graphics acceleration in the browser’s settings, then restart the browser.</p>
   <p id="stats"></p><p id="savedL"></p>
-  <div class="row"><button class="go" id="bResume">Resume</button><button class="alt" id="bMap2">Map</button><button class="alt" id="bHow2">Controls</button><button class="alt" id="bQuitJob" hidden>Drop this job</button><button class="alt" id="bAcct" hidden>Sign in</button></div></div></section>
+  <div class="row acts"><button class="go" id="bResume">Resume</button><button class="alt" id="bMap2">Map</button><button class="alt" id="bHow2">Controls</button><button class="alt" id="bQuitJob" hidden>Drop this job</button><button class="alt" id="bAcct" hidden>Sign in</button></div></div></section>
 <section id="signS" class="sheet" hidden><div class="card plate"><h2 id="signH">Sign in</h2><p>Your game is saved to your account and opens on any device.</p>
   <button class="alt gg" id="signG" type="button" data-first><span>Continue with Google</span></button><div class="or">or use your email</div>
   <form id="signF" novalidate><label for="signE">Email</label><input id="signE" name="email" type="email" inputmode="email" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="254"><label for="signW">Password</label><div class="pw"><input id="signW" name="password" type="password" autocomplete="current-password" maxlength="200"><button type="button" id="signV" aria-pressed="false">Show</button></div><p id="signN" hidden>At least 6 characters.</p><p id="signX" role="alert" hidden></p><button class="go" id="signB" type="submit">Sign in</button></form>

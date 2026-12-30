@@ -53,7 +53,7 @@ function step(p, dt, d) {
   else { p.sp = damp(p.sp, 0, 8, dt); p.vx = p.vz = 0; if (p.state === 'idle' && !p.beast && d < 3.2 && !p.act) FACE(p, G.me.x, G.me.z, 3, dt); }
   p.ph += p.sp * (p.beast ? (p.beast === 'dog' ? 7 : 3.2) : p.sp > 3 ? 2.35 : 3.55) * dt / (p.size || 1);
 }
-function rejoin(p) { const u = unwarp(p.x, p.z), b = blockAt(...u); if (!b || !p.auto) { p.state = 'idle'; p.wait = 6; return; } p.b = b; p.state = 'walk'; p.to = null; const L = loop(b, p.d || 1.2); let m = 0, bd = 1e9; for (let i = 0; i < 4; i++) { const a = L[i], e = L[(i + 1) % 4], dx = e[0] - a[0], dz = e[1] - a[1], t = clamp(((u[0] - a[0]) * dx + (u[1] - a[1]) * dz) / (dx * dx + dz * dz)), q = hyp(u[0] - a[0] - dx * t, u[1] - a[1] - dz * t); if (q < bd) { bd = q; m = i; } } p.k = m; }
+function rejoin(p) { const u = unwarp(p.x, p.z), b = blockAt(...u); if (!b || !p.auto) { p.state = 'idle'; p.wait = 6; return; } p.b = b; p.d ||= 1.2; p.dir ||= G.R() < .5 ? 1 : -1; p.state = 'walk'; p.to = null; const L = loop(b, p.d); let m = 0, bd = 1e9; for (let i = 0; i < 4; i++) { const a = L[i], e = L[(i + 1) % 4], dx = e[0] - a[0], dz = e[1] - a[1], t = clamp(((u[0] - a[0]) * dx + (u[1] - a[1]) * dz) / (dx * dx + dz * dz)), q = hyp(u[0] - a[0] - dx * t, u[1] - a[1] - dz * t); if (q < bd) { bd = q; m = i; } } p.k = m; }
 
 // Vehicles meeting people.
 export function strikes() {

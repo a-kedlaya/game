@@ -28,7 +28,7 @@ G.push = pushOut;
 // ---- saving: save.js keeps the game, this part says what is in it and asks the player when two copies differ ---------------------
 const pack = () => ({ money: G.money, done: J.done, coffee: J.coffee, best: J.best, fares: J.fares, drops: J.drops, t: sky.t, x: G.me.x, z: G.me.z, yaw: G.me.yaw, opt, started: G.started || false });
 const save = k => { if (G.started) SV.save(pack(), k); };
-const apply = d => { if (!d) return; G.money = d.money; J.done = { ...d.done }; J.coffee = { ...d.coffee }; J.best = { ...d.best }; J.fares = d.fares; J.drops = d.drops; }, prefs = d => { if (!d?.opt) return; Object.assign(opt, d.opt); snd.on = opt.sound; snd.music = opt.music; };
+const apply = d => { if (!d) return; G.money = d.money; J.done = { ...d.done }; J.coffee = { ...d.coffee }; J.best = { ...d.best }; J.fares = d.fares; J.drops = d.drops; }, prefs = d => { if (!d?.opt) return; Object.assign(opt, d.opt); snd.on = opt.sound; snd.music = opt.music; G.police = opt.police !== false; };
 let clash = false; const game = () => SV.copies().here, sign = SI.sign, when = (t, o) => new Date(t).toLocaleString('en-IN', { hour: 'numeric', minute: '2-digit', hour12: true, ...o }), score = d => `${fmtRs(d.money)}, story ${Object.keys(d.done).length} of ${STORY.length}`, copy = (d, name) => [name, `${score(d)}.${d.at ? ` Saved ${when(d.at, { day: 'numeric', month: 'short' })}` : ''}`];
 const yours = () => (sign.kind === 'claude' ? 'your Claude account' : 'your account'), out = () => sign.kind === 'firebase' && sign.ready && !sign.user; // out: could sign in, and has not
 function menu() {

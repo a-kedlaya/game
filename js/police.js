@@ -7,8 +7,13 @@ import { hopIn, hopOut } from './board.js';
 const S = Math.sin, C = Math.cos;
 export const law = { bust: 0, seen: 0, lost: 0, spots: false, crimes: {}, cool: 0 };
 
-export function crime(k, amt, name, fine) { if (G.safe || G.nolaw) return; const was = Math.floor(G.heat); G.heat = clamp(G.heat + amt, 0, 5.4); if (name) { const c = law.crimes[name] ||= { n: 0, fine }; c.n++; } law.lost = -7; if (Math.floor(G.heat) > was) G.fire('heat', Math.floor(G.heat)); }
+export function crime(k, amt, name, fine) { if (G.safe || G.nolaw || !G.police) return; const was = Math.floor(G.heat); G.heat = clamp(G.heat + amt, 0, 5.4); if (name) { const c = law.crimes[name] ||= { n: 0, fine }; c.n++; } law.lost = -7; if (Math.floor(G.heat) > was) G.fire('heat', Math.floor(G.heat)); }
 export function calm() { G.heat = 0; law.bust = 0; law.lost = 0; law.crimes = {}; for (const v of G.cars) if (v.mode === 'cop') { v.mode = 'free'; v.driver = null; v.keep = 0; v.beacon = 0; v.dyn = false; v.mode = 'parked'; v.moved = 1; } G.peds = G.peds.filter(p => !p.officer); }
+// The chase is off: jeeps go back into the traffic, officers on foot leave theirs where it stands and walk away.
+export function standDown() {
+  G.heat = 0; law.bust = law.lost = 0; law.crimes = {}; for (const v of G.cars) if (v.mode === 'cop') { v.mode = 'free'; v.beacon = 0; v.keep = 0; v.idleT = 0; }
+  for (const p of G.peds) if (p.officer) { const q = p.trip; if (!q || q.phase === 'out') p.officer.driver = null; /* unless he is on his way back in */ Object.assign(p, { officer: null, keep: 0, auto: 1, state: 'idle', wait: 2 }); if (q) q.then = null; else p.brain = null; }
+}
 
 // Road distance from every junction to the player, worked out from both ends of the street they are on. Refreshed about once a second.
 let field = new Map(), goal = null, fAt = -9;
@@ -51,7 +56,7 @@ export function police(dt) {
   let spot = false, close = 99; for (const v of cops) { const d = hyp(v.x - m.x, v.z - m.z); if (lvl === 0) { v.mode = 'free'; v.beacon = 0; v.keep = 0; continue; } hunt(v, tgt, dt, { stopAt: m.car ? 0 : 9, ram: lvl >= 3 ? 7 : 2, pace: .78 + lvl * .04 }); if (v.clear) spot = true; close = Math.min(close, d); if (d > 240 || v.fails > 5 || (v.dead && d > 60)) { G.cars.splice(G.cars.indexOf(v), 1); continue; }
     // an officer gets down when you are on foot
     if (!m.car && ((d < 15 && Math.abs(v.sp) < 3) || (d < (v.arr ? 130 : 75) && Math.abs(v.sp) < 2 && (v.arr || v.jam > 1.7))) && !v.out && lvl > 0) { v.out = 1; hopOut(v, { kind: 'cop' }, { drive: true, pace: 1.7, as: { officer: v, keep: 1, brain: arrest, hp: 2, foe: 0 } }); } }
-  if (lvl > 0) { if (G.peds.some(p => p.officer && p.fall <= 0 && p.see)) spot = true; law.lost = spot || close < 11 ? Math.min(0, law.lost) : law.lost + dt; law.spots = spot; const need = 7 + lvl * 3.2; law.need = need; if (law.lost > need) { G.heat = 0; law.crimes = {}; for (const v of cops) { v.mode = 'free'; v.beacon = 0; v.keep = 0; } for (const p of G.peds) if (p.officer) { p.officer = p.brain = null; p.keep = 0; } G.fire('clear'); }
+  if (lvl > 0) { if (G.peds.some(p => p.officer && p.fall <= 0 && p.see)) spot = true; law.lost = spot || close < 11 ? Math.min(0, law.lost) : law.lost + dt; law.spots = spot; const need = 7 + lvl * 3.2; law.need = need; if (law.lost > need) { standDown(); G.fire('clear'); }
     law.pt = (law.pt || 0) - dt; if (law.pt <= 0) { const q = m.car || m; law.pt = .5; law.rv = hyp(q.x - (law.px ?? 1e6), q.z - (law.pz ?? 1e6)) / .5; law.px = q.x; law.pz = q.z; } // ground really covered: spinning wheels in a scrum do not count
     const speed = Math.min(m.car ? Math.abs(m.car.sp) : m.sp, law.rv), by = m.car ? close < 6.2 : G.peds.some(p => p.officer && p.fall <= 0 && hyp(p.x - m.x, p.z - m.z) < 1.7); law.bust = by && (speed < 2.2 || !m.car) && G.mode === 'play' && m.fall <= 0 ? law.bust + dt / (m.car ? 2.1 : .9) : Math.max(0, law.bust - dt * .8); if (law.bust >= 1) { law.bust = 0; G.fire('challan', law.crimes, lvl); } } else law.bust = 0;
 }
@@ -65,4 +70,4 @@ export function go(p, x, z, sp, dt) { // run in a direction, feeling along walls
 export function brawler(p, dt) { const m = G.me; if (p.stun > 0) { p.stun -= dt; p.sp = 0; return; } const t = m.car && Math.abs(m.car.sp) > 3 ? null : m, dx = m.x - p.x, dz = m.z - p.z, d = hyp(dx, dz); p.act = null; if (!t || d > 42 || (p.wake && d > p.wake && p.hp > 2 && !p.angry)) { go(p, 0, 1, 0, dt); p.act = 'cross'; return; } p.angry = 1; if (d > 1.25) go(p, dx / d, dz / d, 4.2, dt); else { p.sp = damp(p.sp, 0, 10, dt); p.yaw += angDiff(p.yaw, Math.atan2(dx, dz)) * (1 - Math.exp(-10 * dt)); p.hitT = (p.hitT ?? .5) - dt; if (p.hitT < 0 && m.fall <= 0) { p.hitT = G.R.f(.9, 1.6); p.punch = .36; p.pside = !p.pside; G.fire('goonhit', p); } } }
 
 // Red lights: a camera or a constable may be watching.
-export function signals(dt) { const v = G.me.car; if (!v || G.heat >= 1) return; for (const n of W.nodes) { if (!n.sig || hyp(n.X - v.x, n.Z - v.z) > 16) continue; if (law.node === n) return; const ax = Math.abs(C(v.yaw)) > Math.abs(S(v.yaw)) ? 0 : 1; if (sigState(n, ax) === 0 && Math.abs(v.sp) > 5 && Math.abs(v.y - n.Y) < 2) { law.node = n; G.fire('jump', n); } else if (hyp(n.X - v.x, n.Z - v.z) < 9) law.node = n; return; } law.node = null; }
+export function signals(dt) { const v = G.me.car; if (!v || !G.police || G.heat >= 1) return; for (const n of W.nodes) { if (!n.sig || hyp(n.X - v.x, n.Z - v.z) > 16) continue; if (law.node === n) return; const ax = Math.abs(C(v.yaw)) > Math.abs(S(v.yaw)) ? 0 : 1; if (sigState(n, ax) === 0 && Math.abs(v.sp) > 5 && Math.abs(v.y - n.Y) < 2) { law.node = n; G.fire('jump', n); } else if (hyp(n.X - v.x, n.Z - v.z) < 9) law.node = n; return; } law.node = null; }
